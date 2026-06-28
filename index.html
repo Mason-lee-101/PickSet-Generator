@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PickSet Generator</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="Assets/pins.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="workspace" aria-labelledby="app-title">
+        <header class="topbar">
+          <div>
+            <h1 id="app-title">PickSet Generator</h1>
+          </div>
+          <div class="top-actions">
+            <a class="icon-button" href="https://github.com/Mason-lee-101/PickSet-Generator" target="_blank" rel="noreferrer" aria-label="Open GitHub repository" title="Open GitHub repository">
+              <svg class="github-mark" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.5v-1.74c-2.78.62-3.37-1.37-3.37-1.37-.45-1.2-1.11-1.52-1.11-1.52-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.9 1.57 2.35 1.12 2.92.86.09-.67.35-1.12.64-1.38-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.36 9.36 0 0 1 12 5.92c.85 0 1.7.12 2.5.34 1.9-1.33 2.74-1.05 2.74-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.8-4.57 5.05.36.32.68.94.68 1.9v2.83c0 .28.18.6.69.5A10.21 10.21 0 0 0 22 12.25C22 6.58 17.52 2 12 2Z"></path>
+              </svg>
+            </a>
+            <button class="icon-button" id="themeToggle" type="button" aria-label="Toggle theme" title="Toggle theme">
+              <span class="theme-mark" aria-hidden="true"></span>
+            </button>
+          </div>
+        </header>
+
+        <section class="generator-grid">
+          <form class="control-panel" id="generatorForm">
+            <fieldset>
+              <legend>Core</legend>
+              <label>
+                <span>Pin chambers</span>
+                <input id="pinCount" name="pinCount" type="number" min="4" max="8" value="5">
+              </label>
+              <label>
+                <span>Key pin range</span>
+                <input id="maxDepth" name="maxDepth" type="number" min="2" max="10" value="10">
+              </label>
+              <label>
+                <span>MACS limit</span>
+                <input id="macsLimit" name="macsLimit" type="number" min="1" max="9" value="4">
+              </label>
+              <label>
+                <span>Seed</span>
+                <input id="seedInput" name="seedInput" type="text" inputmode="numeric" autocomplete="off" value="">
+              </label>
+            </fieldset>
+
+            <fieldset>
+              <label class="switch-row">
+                <span>Driver Security Pins</span>
+                <input id="advancedPins" name="advancedPins" type="checkbox">
+              </label>
+              <div class="security-options" id="securityOptions" aria-disabled="true">
+                <label>
+                  <span>Driver Security Chance</span>
+                  <input id="securityChance" name="securityChance" type="range" min="0" max="100" value="45">
+                  <output id="securityChanceOutput" for="securityChance">45%</output>
+                </label>
+                <div class="check-grid">
+                  <label><input type="checkbox" name="securityType" value="spool" checked> Spool</label>
+                  <label><input type="checkbox" name="securityType" value="serrated" checked> Serrated</label>
+                  <label><input type="checkbox" name="securityType" value="spool-serrated"> Spool-serrated</label>
+                  <label><input type="checkbox" name="securityType" value="mushroom" checked> Mushroom</label>
+                  <label><input type="checkbox" name="securityType" value="double-mushroom"> Double mushroom</label>
+                  <label><input type="checkbox" name="securityType" value="t-pin"> T-pin</label>
+                  <label><input type="checkbox" name="securityType" value="barrel"> Barrel</label>
+                  <label><input type="checkbox" name="securityType" value="gin"> Gin</label>
+                  <label><input type="checkbox" name="securityType" value="tree"> Tree</label>
+                  <label><input type="checkbox" name="securityType" value="chess"> Chess</label>
+                </div>
+                <label>
+                  <span>Custom Driver Security Pins</span>
+                  <input id="customSecurityPins" name="customSecurityPins" type="text" autocomplete="off" placeholder="Example: T-pin, Barrel, Chess">
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <label class="switch-row">
+                <span>Security Key Pins</span>
+                <input id="securityKeyPins" name="securityKeyPins" type="checkbox">
+              </label>
+              <div class="security-options" id="keySecurityOptions" aria-disabled="true">
+                <label>
+                  <span>Security Key Chance</span>
+                  <input id="keySecurityChance" name="keySecurityChance" type="range" min="0" max="100" value="35">
+                  <output id="keySecurityChanceOutput" for="keySecurityChance">35%</output>
+                </label>
+                <div class="check-grid">
+                  <label><input type="checkbox" name="keySecurityType" value="serrated" checked> Serrated</label>
+                  <label><input type="checkbox" name="keySecurityType" value="spool"> Spool</label>
+                  <label><input type="checkbox" name="keySecurityType" value="mushroom"> Mushroom</label>
+                </div>
+                <label>
+                  <span>Custom Security Key Pins</span>
+                  <input id="customKeySecurityPins" name="customKeySecurityPins" type="text" autocomplete="off" placeholder="Example: Trap, Side cut, Ripple">
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="button-row">
+              <button class="primary-button" type="submit">Generate</button>
+            </div>
+          </form>
+
+          <section class="result-panel" aria-label="Generated pick set">
+            <div class="result-header">
+              <div>
+                <span class="small-label">Current set</span>
+                <h2 id="setName">Practice set</h2>
+              </div>
+              <span class="seed-pill" id="seedLabel">Seed 0000</span>
+            </div>
+
+            <div class="pin-visual" id="pinVisual" aria-label="Pin stack visualization"></div>
+          </section>
+        </section>
+
+        <section class="about-panel" aria-labelledby="about-title">
+          <div>
+            <p class="eyebrow">About</p>
+            <h2 id="about-title">How to use it</h2>
+          </div>
+          <div class="about-grid">
+            <p>Choose the number of pin chambers, the key pin range, and the MACS limit, then press Generate. Each chamber shows its driver security pin, key pin value, and security key pin type directly under the pin stack.</p>
+            <p>Leave the seed empty for a fresh random set, or type a seed to recreate the same set later. The same seed with the same settings will produce the same bitting and driver pins.</p>
+            <p>This tool is made for Sparrows practice locks, such as the Sidewinder or a cutaway lock with a repin kit.</p>
+            <p>Turn on Driver Security Pins to mix in driver pins like spool, serrated, mushroom, barrel, gin, or tree. Turn on Security Key Pins to add security shapes to the yellow key pins.</p>
+          </div>
+          <dl class="option-list">
+            <div>
+              <dt>Pin chambers</dt>
+              <dd>The number of pin stacks in the generated lock set. The default is 5.</dd>
+            </div>
+            <div>
+              <dt>Key pin range</dt>
+              <dd>The number of key pin positions. A range of 10 creates values from 0 to 9.</dd>
+            </div>
+            <div>
+              <dt>Maximum Adjacent Cut Specification (MACS) limit</dt>
+              <dd>The maximum key pin value jump allowed between neighboring chambers.</dd>
+            </div>
+            <div>
+              <dt>Seed</dt>
+              <dd>Optional repeat code. Empty means random; a typed seed rebuilds the same set with the same options.</dd>
+            </div>
+            <div>
+              <dt>Driver Security Pins</dt>
+              <dd>Optional driver pin shapes above the shear line.</dd>
+            </div>
+            <div>
+              <dt>Security Key Pins</dt>
+              <dd>Optional security shapes applied to the yellow key pins below the shear line.</dd>
+            </div>
+            <div>
+              <dt>Custom Driver Security Pins</dt>
+              <dd>Add your own driver pin names with commas. They join the driver security pin pool.</dd>
+            </div>
+            <div>
+              <dt>Custom Security Key Pins</dt>
+              <dd>Add your own yellow key pin security names with commas. They join the security key pin pool.</dd>
+            </div>
+          </dl>
+        </section>
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>
