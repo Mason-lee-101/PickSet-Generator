@@ -32,7 +32,7 @@
               <legend>Core</legend>
               <label>
                 <span>Pin chambers</span>
-                <input id="pinCount" name="pinCount" type="number" min="4" max="8" value="5">
+                <input id="pinCount" name="pinCount" type="number" min="1" max="8" value="5">
               </label>
               <label>
                 <span>Key pin range</span>
@@ -101,6 +101,20 @@
               </div>
             </fieldset>
 
+            <fieldset>
+              <label class="switch-row">
+                <span>Psychopath Mode</span>
+                <input id="psychopathMode" name="psychopathMode" type="checkbox">
+              </label>
+              <div class="security-options" id="psychopathOptions" aria-disabled="true">
+                <label>
+                  <span>Empty Chamber Chance</span>
+                  <input id="emptyChamberChance" name="emptyChamberChance" type="range" min="0" max="100" value="20">
+                  <output id="emptyChamberChanceOutput" for="emptyChamberChance">20%</output>
+                </label>
+              </div>
+            </fieldset>
+
             <div class="button-row">
               <button class="primary-button" type="submit">Generate</button>
             </div>
@@ -128,7 +142,7 @@
             <p>Choose the number of pin chambers, the key pin range, and the MACS limit, then press Generate. Each chamber shows its driver security pin, key pin value, and security key pin type directly under the pin stack.</p>
             <p>Leave the seed empty for a fresh random set, or type a seed to recreate the same set later. The same seed with the same settings will produce the same bitting and driver pins.</p>
             <p>This tool is made for Sparrows practice locks, such as the Sidewinder or a cutaway lock with a repin kit.</p>
-            <p>Turn on Driver Security Pins to mix in driver pins like spool, serrated, mushroom, barrel, gin, or tree. Turn on Security Key Pins to add security shapes to the yellow key pins.</p>
+            <p>Turn on Driver Security Pins to mix in driver pins like spool, serrated, mushroom, barrel, gin, or tree. Turn on Security Key Pins to add security shapes to the yellow key pins. Psychopath Mode can generate empty chambers.</p>
           </div>
           <dl class="option-list">
             <div>
@@ -146,6 +160,10 @@
             <div>
               <dt>Seed</dt>
               <dd>Optional repeat code. Empty means random; a typed seed rebuilds the same set with the same options.</dd>
+            </div>
+            <div>
+              <dt>Psychopath Mode</dt>
+              <dd>Optionally leaves some chambers empty. Empty chambers appear as X in the bitting.</dd>
             </div>
             <div>
               <dt>Driver Security Pins</dt>

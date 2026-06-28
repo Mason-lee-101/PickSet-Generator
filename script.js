@@ -3,6 +3,10 @@ const pinCountInput = document.querySelector("#pinCount");
 const maxDepthInput = document.querySelector("#maxDepth");
 const macsLimitInput = document.querySelector("#macsLimit");
 const seedInput = document.querySelector("#seedInput");
+const psychopathModeInput = document.querySelector("#psychopathMode");
+const psychopathOptions = document.querySelector("#psychopathOptions");
+const emptyChamberChanceInput = document.querySelector("#emptyChamberChance");
+const emptyChamberChanceOutput = document.querySelector("#emptyChamberChanceOutput");
 const advancedPinsInput = document.querySelector("#advancedPins");
 const securityOptions = document.querySelector("#securityOptions");
 const securityChanceInput = document.querySelector("#securityChance");
@@ -145,9 +149,11 @@ function createLargeSeed() {
 }
 
 function generateSet() {
-  const pinCount = clampNumber(pinCountInput.value, 4, 8, 5);
+  const pinCount = clampNumber(pinCountInput.value, 1, 8, 5);
   const maxDepth = clampNumber(maxDepthInput.value, 2, 10, 10);
   const macsLimit = clampNumber(macsLimitInput.value, 1, maxDepth - 1, 4);
+  const psychopathMode = psychopathModeInput.checked;
+  const emptyChamberChance = clampNumber(emptyChamberChanceInput.value, 0, 100, 20);
   const advancedPins = advancedPinsInput.checked;
   const securityChance = clampNumber(securityChanceInput.value, 0, 100, 45);
   const securityTypes = getSelectedSecurityTypes();
@@ -160,11 +166,14 @@ function generateSet() {
   const activeSecurityTypes = advancedPins ? securityTypes : ["standard-only"];
   const activeKeySecurityChance = securityKeyPins ? keySecurityChance : 0;
   const activeKeySecurityTypes = securityKeyPins ? keySecurityTypes : ["standard-only"];
+  const activeEmptyChamberChance = psychopathMode ? emptyChamberChance : 0;
   const random = createSeededRandom([
     seed,
     pinCount,
     maxDepth,
     macsLimit,
+    psychopathMode,
+    activeEmptyChamberChance,
     advancedPins,
     activeSecurityChance,
     activeSecurityTypes.join(","),
@@ -180,6 +189,18 @@ function generateSet() {
 
   let previousDepth = null;
   currentSet = Array.from({ length: pinCount }, (_, index) => {
+    const isEmpty = psychopathMode && random() * 100 < emptyChamberChance;
+    if (isEmpty) {
+      return {
+        chamber: index + 1,
+        empty: true,
+        depth: null,
+        keyPin: null,
+        driver: "empty",
+        keyPinType: "empty"
+      };
+    }
+
     const depth = nextDepth(random, previousDepth, maxDepth, macsLimit);
     previousDepth = depth;
 
@@ -210,6 +231,37 @@ function renderSet(maxDepth) {
   pinVisual.innerHTML = "";
 
   currentSet.forEach((pin) => {
+    if (pin.empty) {
+      const chamber = document.createElement("div");
+      chamber.className = "chamber";
+      chamber.innerHTML = `
+        <div class="chamber-body">
+          <span class="chamber-number">${pin.chamber}</span>
+          <div class="empty-marker">Empty</div>
+        </div>
+        <div class="chamber-data">
+          <div class="data-row">
+            <span class="data-label">Chamber</span>
+            <span class="data-value">${pin.chamber}</span>
+          </div>
+          <div class="data-row">
+            <span class="data-label">Driver pin</span>
+            <span class="type-badge">Empty</span>
+          </div>
+          <div class="data-row">
+            <span class="data-label">Key pin</span>
+            <span class="data-value">Empty</span>
+          </div>
+          <div class="data-row">
+            <span class="data-label">Security key pin</span>
+            <span class="type-badge">Empty</span>
+          </div>
+        </div>
+      `;
+      pinVisual.appendChild(chamber);
+      return;
+    }
+
     const keyHeight = 34 + pin.keyPin * 10;
     const driverHeight = 96;
     const driverLabel = getTypeLabel(pin.driver);
@@ -249,12 +301,14 @@ function renderSet(maxDepth) {
     pinVisual.appendChild(chamber);
   });
 
-  const bitting = currentSet.map((pin) => pin.keyPin).join("-");
+  const bitting = currentSet.map((pin) => pin.empty ? "X" : pin.keyPin).join("-");
   setName.textContent = `Bitting ${bitting}`;
   seedLabel.textContent = `Seed ${currentSeed}`;
 }
 
 function updateAdvancedState() {
+  psychopathOptions.classList.toggle("is-active", psychopathModeInput.checked);
+  psychopathOptions.setAttribute("aria-disabled", String(!psychopathModeInput.checked));
   securityOptions.classList.toggle("is-active", advancedPinsInput.checked);
   securityOptions.setAttribute("aria-disabled", String(!advancedPinsInput.checked));
   keySecurityOptions.classList.toggle("is-active", securityKeyPinsInput.checked);
@@ -262,6 +316,7 @@ function updateAdvancedState() {
 }
 
 function updateChanceOutput() {
+  emptyChamberChanceOutput.textContent = `${emptyChamberChanceInput.value}%`;
   securityChanceOutput.textContent = `${securityChanceInput.value}%`;
   keySecurityChanceOutput.textContent = `${keySecurityChanceInput.value}%`;
 }
@@ -275,6 +330,13 @@ form.addEventListener("submit", (event) => {
   event.preventDefault();
   generateSet();
 });
+
+psychopathModeInput.addEventListener("change", () => {
+  updateAdvancedState();
+  generateSet();
+});
+emptyChamberChanceInput.addEventListener("input", updateChanceOutput);
+emptyChamberChanceInput.addEventListener("change", generateSet);
 
 advancedPinsInput.addEventListener("change", () => {
   updateAdvancedState();
