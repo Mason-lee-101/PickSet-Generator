@@ -3,7 +3,7 @@
   left: 50%;
   top: var(--shear-line-position, 48%);
   transform: translateX(-50%);
-  width: min(52px, 72%);
+  width: clamp(28px, 58%, 52px);
   height: 0;
   z-index: 1;
 }

@@ -319,10 +319,10 @@ output {
 .pin-visual {
   min-height: 430px;
   display: grid;
-  grid-template-columns: repeat(var(--pin-count, 5), minmax(92px, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(var(--pin-count, 5), minmax(58px, 1fr));
+  gap: 8px;
   align-items: stretch;
-  padding: 28px 24px 34px;
+  padding: 24px 14px 28px;
   background:
     linear-gradient(to bottom, transparent 49%, color-mix(in srgb, var(--line) 70%, transparent) 50%, transparent 51%),
     var(--panel);
@@ -372,17 +372,20 @@ output {
   align-items: center;
   justify-content: center;
   min-height: 28px;
-  padding: 0 9px;
+  padding: 0 6px;
   border-radius: 999px;
   background: var(--panel-strong);
   color: var(--text);
+  font-size: clamp(0.7rem, 0.72vw, 0.82rem);
   font-weight: 800;
+  overflow-wrap: anywhere;
+  text-align: center;
 }
 
 .chamber-data {
   display: grid;
-  gap: 7px;
-  padding: 12px 8px 14px;
+  gap: 6px;
+  padding: 10px 6px 12px;
   border-top: 1px solid var(--line);
   background: color-mix(in srgb, var(--panel) 82%, var(--panel-strong));
 }
@@ -396,7 +399,7 @@ output {
 
 .data-label {
   color: var(--muted);
-  font-size: 0.68rem;
+  font-size: clamp(0.58rem, 0.62vw, 0.68rem);
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -404,7 +407,7 @@ output {
 
 .data-value {
   color: var(--text);
-  font-size: 0.9rem;
+  font-size: clamp(0.76rem, 0.8vw, 0.9rem);
   font-weight: 800;
   overflow-wrap: anywhere;
 }
@@ -486,7 +489,7 @@ output {
 
   .pin-visual {
     min-height: 370px;
-    grid-template-columns: repeat(var(--pin-count, 5), minmax(86px, 1fr));
+    grid-template-columns: repeat(var(--pin-count, 5), minmax(72px, 1fr));
     gap: 8px;
     padding: 20px 12px 24px;
   }
@@ -522,5 +525,6 @@ output {
 
   .pin-visual {
     overflow-x: auto;
+    grid-template-columns: repeat(var(--pin-count, 5), minmax(76px, 1fr));
   }
 }
