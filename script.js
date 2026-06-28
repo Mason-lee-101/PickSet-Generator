@@ -20,10 +20,13 @@ const customKeySecurityPinsInput = document.querySelector("#customKeySecurityPin
 const pinVisual = document.querySelector("#pinVisual");
 const setName = document.querySelector("#setName");
 const seedLabel = document.querySelector("#seedLabel");
+const copySeedButton = document.querySelector("#copySeedButton");
 const themeToggle = document.querySelector("#themeToggle");
 
 let currentSet = [];
 let currentSeed = "";
+
+const SEED_PREFIX = "PSG1.";
 
 const typeLabels = {
   standard: "Standard",
@@ -101,8 +104,118 @@ function clampNumber(value, min, max, fallback) {
   return Math.min(max, Math.max(min, Math.round(number)));
 }
 
+function getCheckedValues(name) {
+  return [...document.querySelectorAll(`input[name='${name}']:checked`)].map((input) => input.value);
+}
+
+function setCheckedValues(name, values) {
+  const selected = Array.isArray(values) ? values : [];
+  document.querySelectorAll(`input[name='${name}']`).forEach((input) => {
+    input.checked = selected.includes(input.value);
+  });
+}
+
+function encodeSeedPayload(payload) {
+  const json = JSON.stringify(payload);
+  const bytes = new TextEncoder().encode(json);
+  let binary = "";
+  bytes.forEach((byte) => {
+    binary += String.fromCharCode(byte);
+  });
+
+  return btoa(binary).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
+}
+
+function decodeSeedPayload(value) {
+  if (!value.startsWith(SEED_PREFIX)) return null;
+
+  try {
+    const base64 = value.slice(SEED_PREFIX.length).replaceAll("-", "+").replaceAll("_", "/");
+    const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, "=");
+    const binary = atob(padded);
+    const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+    const payload = JSON.parse(new TextDecoder().decode(bytes));
+
+    if (!payload || typeof payload.seed !== "string" || typeof payload.options !== "object") {
+      return null;
+    }
+
+    return payload;
+  } catch {
+    return null;
+  }
+}
+
+function createFullSeed(seed, options) {
+  return `${SEED_PREFIX}${encodeSeedPayload({ seed, options })}`;
+}
+
+function clearSeedInput() {
+  seedInput.value = "";
+}
+
+function generateChangedSet() {
+  clearSeedInput();
+  generateSet();
+}
+
+async function writeClipboard(value) {
+  if (navigator.clipboard && window.isSecureContext) {
+    await navigator.clipboard.writeText(value);
+    return;
+  }
+
+  const textarea = document.createElement("textarea");
+  textarea.value = value;
+  textarea.setAttribute("readonly", "");
+  textarea.style.position = "fixed";
+  textarea.style.left = "-9999px";
+  document.body.appendChild(textarea);
+  textarea.select();
+  document.execCommand("copy");
+  textarea.remove();
+}
+
+function applySetOptions(options) {
+  if (!options) return;
+
+  pinCountInput.value = options.pc ?? pinCountInput.value;
+  maxDepthInput.value = options.kr ?? maxDepthInput.value;
+  macsLimitInput.value = options.ml ?? macsLimitInput.value;
+  psychopathModeInput.checked = Boolean(options.pm);
+  emptyChamberChanceInput.value = options.ec ?? emptyChamberChanceInput.value;
+  advancedPinsInput.checked = Boolean(options.ds);
+  securityChanceInput.value = options.dc ?? securityChanceInput.value;
+  setCheckedValues("securityType", options.dt);
+  customSecurityPinsInput.value = options.cd ?? "";
+  securityKeyPinsInput.checked = Boolean(options.ks);
+  keySecurityChanceInput.value = options.kc ?? keySecurityChanceInput.value;
+  setCheckedValues("keySecurityType", options.kt);
+  customKeySecurityPinsInput.value = options.ck ?? "";
+  updateAdvancedState();
+  updateChanceOutput();
+}
+
+function createSetOptions(values) {
+  return {
+    pc: values.pinCount,
+    kr: values.maxDepth,
+    ml: values.macsLimit,
+    pm: values.psychopathMode,
+    ec: values.emptyChamberChance,
+    ds: values.advancedPins,
+    dc: values.securityChance,
+    dt: getCheckedValues("securityType"),
+    cd: customSecurityPinsInput.value.trim(),
+    ks: values.securityKeyPins,
+    kc: values.keySecurityChance,
+    kt: getCheckedValues("keySecurityType"),
+    ck: customKeySecurityPinsInput.value.trim()
+  };
+}
+
 function getSelectedSecurityTypes() {
-  const selected = [...document.querySelectorAll("input[name='securityType']:checked")].map((input) => input.value);
+  const selected = getCheckedValues("securityType");
   const custom = customSecurityPinsInput.value
     .split(",")
     .map((type) => type.trim())
@@ -113,7 +226,7 @@ function getSelectedSecurityTypes() {
 }
 
 function getSelectedKeySecurityTypes() {
-  const selected = [...document.querySelectorAll("input[name='keySecurityType']:checked")].map((input) => input.value);
+  const selected = getCheckedValues("keySecurityType");
   const custom = customKeySecurityPinsInput.value
     .split(",")
     .map((type) => type.trim())
@@ -149,6 +262,12 @@ function createLargeSeed() {
 }
 
 function generateSet() {
+  const seedInputValue = seedInput.value.trim();
+  const seedPayload = decodeSeedPayload(seedInputValue);
+  if (seedPayload) {
+    applySetOptions(seedPayload.options);
+  }
+
   const pinCount = clampNumber(pinCountInput.value, 1, 8, 5);
   const maxDepth = clampNumber(maxDepthInput.value, 2, 10, 10);
   const macsLimit = clampNumber(macsLimitInput.value, 1, maxDepth - 1, 4);
@@ -160,8 +279,20 @@ function generateSet() {
   const securityKeyPins = securityKeyPinsInput.checked;
   const keySecurityChance = clampNumber(keySecurityChanceInput.value, 0, 100, 35);
   const keySecurityTypes = getSelectedKeySecurityTypes();
-  const typedSeed = seedInput.value.trim();
+  const typedSeed = seedPayload ? seedPayload.seed : seedInputValue;
   const seed = typedSeed || createLargeSeed();
+  const setOptions = createSetOptions({
+    pinCount,
+    maxDepth,
+    macsLimit,
+    psychopathMode,
+    emptyChamberChance,
+    advancedPins,
+    securityChance,
+    securityKeyPins,
+    keySecurityChance
+  });
+  const fullSeed = createFullSeed(seed, setOptions);
   const activeSecurityChance = advancedPins ? securityChance : 0;
   const activeSecurityTypes = advancedPins ? securityTypes : ["standard-only"];
   const activeKeySecurityChance = securityKeyPins ? keySecurityChance : 0;
@@ -185,7 +316,7 @@ function generateSet() {
   pinCountInput.value = pinCount;
   maxDepthInput.value = maxDepth;
   macsLimitInput.value = macsLimit;
-  seedInput.value = typedSeed;
+  seedInput.value = seedInputValue;
 
   let previousDepth = null;
   currentSet = Array.from({ length: pinCount }, (_, index) => {
@@ -222,7 +353,7 @@ function generateSet() {
     };
   });
 
-  currentSeed = seed;
+  currentSeed = fullSeed;
   renderSet(maxDepth);
 }
 
@@ -303,7 +434,10 @@ function renderSet(maxDepth) {
 
   const bitting = currentSet.map((pin) => pin.empty ? "X" : pin.keyPin).join("-");
   setName.textContent = `Bitting ${bitting}`;
-  seedLabel.textContent = `Seed ${currentSeed}`;
+  seedLabel.textContent = "Seed ready";
+  seedLabel.title = "Use Copy Seed to copy this generated setup.";
+  copySeedButton.textContent = "Copy Seed";
+  copySeedButton.title = currentSeed;
 }
 
 function updateAdvancedState() {
@@ -331,35 +465,56 @@ form.addEventListener("submit", (event) => {
   generateSet();
 });
 
+[pinCountInput, maxDepthInput, macsLimitInput].forEach((input) => {
+  input.addEventListener("input", clearSeedInput);
+});
+
+copySeedButton.addEventListener("click", async () => {
+  if (!currentSeed) return;
+
+  try {
+    await writeClipboard(currentSeed);
+    copySeedButton.textContent = "Copied";
+    window.setTimeout(() => {
+      copySeedButton.textContent = "Copy Seed";
+    }, 1500);
+  } catch {
+    seedLabel.textContent = "Copy failed";
+  }
+});
+
 psychopathModeInput.addEventListener("change", () => {
+  clearSeedInput();
   updateAdvancedState();
   generateSet();
 });
 emptyChamberChanceInput.addEventListener("input", updateChanceOutput);
-emptyChamberChanceInput.addEventListener("change", generateSet);
+emptyChamberChanceInput.addEventListener("change", generateChangedSet);
 
 advancedPinsInput.addEventListener("change", () => {
+  clearSeedInput();
   updateAdvancedState();
   generateSet();
 });
 
 securityChanceInput.addEventListener("input", updateChanceOutput);
-securityChanceInput.addEventListener("change", generateSet);
+securityChanceInput.addEventListener("change", generateChangedSet);
 securityKeyPinsInput.addEventListener("change", () => {
+  clearSeedInput();
   updateAdvancedState();
   generateSet();
 });
 keySecurityChanceInput.addEventListener("input", updateChanceOutput);
-keySecurityChanceInput.addEventListener("change", generateSet);
-customSecurityPinsInput.addEventListener("change", generateSet);
-customKeySecurityPinsInput.addEventListener("change", generateSet);
+keySecurityChanceInput.addEventListener("change", generateChangedSet);
+customSecurityPinsInput.addEventListener("change", generateChangedSet);
+customKeySecurityPinsInput.addEventListener("change", generateChangedSet);
 
 document.querySelectorAll("input[name='securityType']").forEach((input) => {
-  input.addEventListener("change", generateSet);
+  input.addEventListener("change", generateChangedSet);
 });
 
 document.querySelectorAll("input[name='keySecurityType']").forEach((input) => {
-  input.addEventListener("change", generateSet);
+  input.addEventListener("change", generateChangedSet);
 });
 
 themeToggle.addEventListener("click", () => {

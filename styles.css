@@ -313,7 +313,22 @@ output {
   color: var(--accent-dark);
   font-size: 0.8rem;
   font-weight: 800;
+  line-height: 1.35;
   white-space: nowrap;
+}
+
+.seed-actions {
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.compact-button {
+  min-height: 34px;
+  padding: 0 10px;
+  font-size: 0.8rem;
 }
 
 .pin-visual {

@@ -10,7 +10,7 @@ A static web tool for generating practice lock pin sets. It is designed for Spar
 - Generate 1 to 8 pin chamber sets
 - Default 5 pin chambers
 - Key pin range from 0 to 9
-- Optional seed input for repeatable sets
+- Copyable seeds for repeatable sets and option restore
 - MACS limit for controlling adjacent key pin jumps
 - Psychopath Mode for generating empty chambers
 - Driver security pins, including spool, serrated, mushroom, barrel, gin, tree, and more
@@ -24,12 +24,12 @@ A static web tool for generating practice lock pin sets. It is designed for Spar
 2. Choose the number of pin chambers.
 3. Set the key pin range. The default range of `10` creates values from `0` to `9`.
 4. Set the MACS limit.
-5. Leave the seed empty for a fresh random set, or enter a seed to recreate the same set later.
+5. Leave the Seed field empty for a fresh random set, or paste a copied seed to restore the seed, enabled options, selected pins, custom pins, and chance sliders.
 6. Turn on Psychopath Mode if you want a chance for empty chambers.
 7. Turn on Driver Security Pins or Security Key Pins if you want advanced pin types.
 8. Press Generate.
 
-The displayed bitting uses the generated key pin values. Empty chambers appear as `X`.
+The displayed bitting uses the generated key pin values. Empty chambers appear as `X`. Use Copy Seed after generating a set to copy a seed that can recreate the same full setup later.
 
 ## Project Structure
 

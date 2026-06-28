@@ -44,7 +44,7 @@
               </label>
               <label>
                 <span>Seed</span>
-                <input id="seedInput" name="seedInput" type="text" inputmode="numeric" autocomplete="off" value="">
+                <input id="seedInput" name="seedInput" type="text" autocomplete="off" value="">
               </label>
             </fieldset>
 
@@ -126,7 +126,10 @@
                 <span class="small-label">Current set</span>
                 <h2 id="setName">Practice set</h2>
               </div>
-              <span class="seed-pill" id="seedLabel">Seed 0000</span>
+              <div class="seed-actions">
+                <span class="seed-pill" id="seedLabel">Seed ready</span>
+                <button class="secondary-button compact-button" id="copySeedButton" type="button">Copy Seed</button>
+              </div>
             </div>
 
             <div class="pin-visual" id="pinVisual" aria-label="Pin stack visualization"></div>
@@ -140,7 +143,7 @@
           </div>
           <div class="about-grid">
             <p>Choose the number of pin chambers, the key pin range, and the MACS limit, then press Generate. Each chamber shows its driver security pin, key pin value, and security key pin type directly under the pin stack.</p>
-            <p>Leave the seed empty for a fresh random set, or type a seed to recreate the same set later. The same seed with the same settings will produce the same bitting and driver pins.</p>
+            <p>Leave the Seed field empty for a fresh random set, or paste a copied seed to restore the seed and all selected options.</p>
             <p>This tool is made for Sparrows practice locks, such as the Sidewinder or a cutaway lock with a repin kit.</p>
             <p>Turn on Driver Security Pins to mix in driver pins like spool, serrated, mushroom, barrel, gin, or tree. Turn on Security Key Pins to add security shapes to the yellow key pins. Psychopath Mode can generate empty chambers.</p>
           </div>
@@ -159,7 +162,7 @@
             </div>
             <div>
               <dt>Seed</dt>
-              <dd>Optional repeat code. Empty means random; a typed seed rebuilds the same set with the same options.</dd>
+              <dd>Empty means random. A copied seed restores the seed, enabled options, selected pins, custom pin text, and chance sliders.</dd>
             </div>
             <div>
               <dt>Psychopath Mode</dt>
